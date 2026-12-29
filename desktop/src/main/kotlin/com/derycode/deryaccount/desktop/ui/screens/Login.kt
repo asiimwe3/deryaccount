@@ -53,10 +53,10 @@ fun LoginScreen(app: AppState) {
                 BrandLogo(size = 70.dp, radius = 18.dp)
                 Spacer(Modifier.height(20.dp))
                 Text("DeryAccount", fontSize = 30.sp, fontWeight = FontWeight.Bold, color = Da.Text)
-                Text("Business & Hotel Suite for Windows", fontSize = 13.sp, color = Da.Brand, fontWeight = FontWeight.SemiBold)
+                Text("Business Suite for Windows", fontSize = 13.sp, color = Da.Brand, fontWeight = FontWeight.SemiBold)
                 Spacer(Modifier.height(18.dp))
                 Text(
-                    "Stock, sales, rooms, bookings, guests, folios and full double-entry books — all on this computer, working without internet.",
+                    "Stock, sales, customers, suppliers and full double-entry books — all on this computer, working without internet.",
                     fontSize = 12.5.sp, color = Da.Muted, lineHeight = 19.sp
                 )
                 Spacer(Modifier.height(26.dp))

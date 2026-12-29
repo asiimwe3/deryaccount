@@ -29,9 +29,7 @@ fun main(args: Array<String>) {
     app.user = owner
 
     val screens = listOf(
-        "dashboard", "frontdesk", "rooms", "bookings", "guests", "hotelreports",
-        "hotelreceipts", "hotelicence",
-        "pos", "sales", "stock", "purchases", "customers",
+        "dashboard", "pos", "sales", "stock", "purchases", "customers",
         "books", "reports", "admin", "data", "settings"
     )
 

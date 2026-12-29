@@ -257,33 +257,6 @@ private fun SubscriptionTab(app: AppState) {
         }
     }
     Spacer(Modifier.height(16.dp))
-    val hs = remember(app.tick) { HotelLicence.state(repo) }
-    CardBox(Modifier.fillMaxWidth(), background = androidx.compose.ui.graphics.Color(0xFFF8FAFF)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Default.Hotel, null, tint = Da.Brand, modifier = Modifier.size(18.dp))
-            Spacer(Modifier.width(9.dp))
-            Column(Modifier.weight(1f)) {
-                Text("Hotel Edition", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Da.Text)
-                Text("Rooms, bookings, guests, folios, housekeeping and hotel reports.",
-                    fontSize = 11.sp, color = Da.Muted)
-            }
-            Text("UGX ${Fmt.money(HotelLicence.YEARLY_UGX.toDouble())} / year", fontSize = 13.sp,
-                fontWeight = FontWeight.Bold, color = Da.Text)
-        }
-        Spacer(Modifier.height(10.dp))
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Pill(hs.headline, when (hs.status) {
-                HotelLicence.Status.ACTIVE -> Da.Green
-                HotelLicence.Status.GRACE -> Da.Amber
-                HotelLicence.Status.TRIAL -> Da.Brand
-                HotelLicence.Status.LOCKED -> Da.Red
-            }, filled = true)
-            Spacer(Modifier.width(10.dp))
-            if (hs.expiresOn != null) Text("Until ${Fmt.date(hs.expiresOn!!)}", fontSize = 11.sp, color = Da.Muted)
-            Spacer(Modifier.weight(1f))
-            Btn("Open Hotel Edition", { app.screen = "hotelicence" }, Icons.Default.WorkspacePremium, BtnKind.PRIMARY)
-        }
-    }
     Spacer(Modifier.height(16.dp))
     CardBox(Modifier.fillMaxWidth()) {
         Text("Licensing", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Da.Text)

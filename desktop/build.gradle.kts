@@ -22,12 +22,14 @@ plugins {
 
 kotlin { jvmToolchain(17) }
 
-val desktopVersion = "1.3.0"
+val desktopVersion = "1.4.0"
 
 dependencies {
     implementation(compose.desktop.currentOs)
     implementation(compose.material3)
-    implementation(compose.materialIconsExtended)
+    // Only the icons this app actually draws: the full extended set is a
+    // 36 MB jar, this subset is 119 KB. Regenerate with tools/icons.sh.
+    implementation(files("libs/material-icons-min.jar"))
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-swing:1.8.1")
     implementation("org.xerial:sqlite-jdbc:3.46.0.0")
     implementation("org.apache.pdfbox:pdfbox:2.0.31")

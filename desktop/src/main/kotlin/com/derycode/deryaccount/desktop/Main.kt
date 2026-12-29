@@ -43,18 +43,6 @@ val navItems = listOf(
     NavItem("customers", "Customers", Icons.Default.People, "SALES"),
     NavItem("shift", "Shift & cash", Icons.Default.Payments, "SALES"),
 
-    NavItem("frontdesk", "Front desk", Icons.Default.Hotel, "HOTEL"),
-    NavItem("hotelcalendar", "Availability", Icons.Default.CalendarMonth, "HOTEL"),
-    NavItem("rooms", "Rooms & rates", Icons.Default.MeetingRoom, "HOTEL"),
-    NavItem("hotelrates", "Rate plans", Icons.Default.PriceChange, "HOTEL"),
-    NavItem("bookings", "Bookings", Icons.Default.EventAvailable, "HOTEL"),
-    NavItem("guests", "Guests", Icons.Default.PersonSearch, "HOTEL"),
-    NavItem("housekeeping", "Housekeeping", Icons.Default.CleaningServices, "HOTEL"),
-    NavItem("hotelaudit", "Night audit", Icons.Default.NightsStay, "HOTEL"),
-    NavItem("hotelagents", "Agents & city ledger", Icons.Default.Handshake, "HOTEL"),
-    NavItem("hotelreports", "Hotel reports", Icons.Default.BarChart, "HOTEL"),
-    NavItem("hotelreceipts", "Receipts & invoices", Icons.Default.ReceiptLong, "HOTEL"),
-    NavItem("hotelicence", "Hotel Edition", Icons.Default.WorkspacePremium, "HOTEL"),
 
     NavItem("stock", "Stock & inventory", Icons.Default.Inventory2, "STOCK"),
     NavItem("purchases", "Purchases", Icons.Default.ShoppingCart, "STOCK"),
@@ -140,25 +128,12 @@ fun AppShell(app: AppState) {
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 // A stored or deep-linked hotel screen must not open while the desk
                 // is switched off; fall through to the dashboard instead.
-                if (!Features.HOTEL_DESK && app.screen.startsWith("hotel")) app.screen = "dashboard"
                 when (app.screen) {
                     "dashboard" -> DashboardScreen(app)
                     "pos" -> PosScreen(app)
                     "sales" -> SalesScreen(app)
                     "customers" -> CustomersScreen(app)
                     "shift" -> ShiftScreen(app)
-                    "frontdesk" -> HotelGate(app) { FrontDeskScreen(app) }
-                    "rooms" -> HotelGate(app) { RoomsScreen(app) }
-                    "bookings" -> HotelGate(app) { BookingsScreen(app) }
-                    "guests" -> HotelGate(app) { GuestsScreen(app) }
-                    "hotelrates" -> HotelGate(app) { RatesScreen(app) }
-                    "housekeeping" -> HotelGate(app) { HousekeepingScreen(app) }
-                    "hotelaudit" -> HotelGate(app) { NightAuditScreen(app) }
-                    "hotelagents" -> HotelGate(app) { AgentsScreen(app) }
-                    "hotelcalendar" -> HotelGate(app) { AvailabilityScreen(app) }
-                    "hotelreports" -> HotelGate(app) { HotelReportsScreen(app) }
-                    "hotelreceipts" -> HotelGate(app) { HotelReceiptsScreen(app) }
-                    "hotelicence" -> HotelEditionScreen(app)
                     "stock" -> StockScreen(app)
                     "purchases" -> PurchasesScreen(app)
                     "expenses" -> ExpensesScreen(app)
@@ -194,11 +169,7 @@ fun AppShell(app: AppState) {
 private fun Sidebar(app: AppState) {
     val profile = remember(app.tick) { app.repo.profile() }
     val visible = navItems.filter { item ->
-        // The hotel desk is off in this build (Features.HOTEL_DESK), so its rows
-        // never appear for any role. Its data stays in the database untouched.
-        val hotelHidden = !Features.HOTEL_DESK && item.group == "HOTEL"
         when {
-            hotelHidden -> false
             !app.isCashier -> true
             else -> item.key in listOf("dashboard", "pos", "sales", "stock", "purchases", "shift", "customers", "docs")
         }
