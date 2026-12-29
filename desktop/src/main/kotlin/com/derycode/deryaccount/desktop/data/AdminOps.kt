@@ -11,6 +11,42 @@ class AdminOps(private val repo: Repo) {
     private val db = repo.db
     private val acc = repo.accounting
 
+    // ── Starting over ────────────────────────────────────────────────────────
+
+    /**
+     * Deletes every record the shop has ever entered: sales, purchases, stock,
+     * customers, suppliers, expenses, the journal, shifts, assets and payroll.
+     *
+     * What survives is only what the program needs to keep working: the sign-in
+     * accounts, the shop profile, the branches and the chart of accounts. The
+     * whole thing runs in one transaction, so a failure part way through leaves
+     * the books exactly as they were.
+     */
+    fun wipeAll(actor: String = "owner"): Map<String, Int> {
+        // Children first, so no row is ever orphaned even with foreign keys on.
+        val order = listOf(
+            "sale_items", "sales_returns", "sales",
+            "purchase_order_items", "purchase_orders", "purchase_return_items", "purchase_returns",
+            "purchase_items", "purchases",
+            "stock_movements", "stock_transfers", "batches", "serials", "products",
+            "customer_payments", "customers", "supplier_payments", "suppliers",
+            "expenses", "journal_lines", "journal_entries", "cash_movements", "shifts",
+            "held_sales", "fixed_assets", "payslips", "employees", "budgets", "bank_lines"
+        )
+        val removed = LinkedHashMap<String, Int>()
+        db.tx {
+            order.forEach { table ->
+                val n = db.count(table)
+                if (n > 0) {
+                    db.exec("DELETE FROM `" + table + "`")
+                    removed[table] = n
+                }
+            }
+            db.meta("last_wipe", Clock.nowIso() + " by " + actor)
+        }
+        return removed
+    }
+
     // ── Fixed assets ─────────────────────────────────────────────────────────
     fun assets(): List<Row> = db.q("SELECT * FROM fixed_assets ORDER BY purchase_date DESC")
 

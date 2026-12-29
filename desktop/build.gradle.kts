@@ -22,7 +22,7 @@ plugins {
 
 kotlin { jvmToolchain(17) }
 
-val desktopVersion = "1.4.0"
+val desktopVersion = "1.4.1"
 
 dependencies {
     implementation(compose.desktop.currentOs)

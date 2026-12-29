@@ -5,6 +5,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -28,6 +29,8 @@ fun DataScreen(app: AppState) {
     var importKind by remember { mutableStateOf("Products") }
     var importPath by remember { mutableStateOf("") }
     var counts by remember { mutableStateOf(rowCounts(repo)) }
+    var confirmWord by remember { mutableStateOf("") }
+    var wiping by remember { mutableStateOf(false) }
 
     val tables = listOf(
         "products", "customers", "suppliers", "sales", "sale_items", "purchases", "purchase_items",
@@ -123,6 +126,66 @@ fun DataScreen(app: AppState) {
             CardBox(Modifier.fillMaxWidth(), background = Da.Surface2) { Text(it, fontSize = 12.sp, color = Da.Text) }
         }
 
+
+        // The owner's reset. A cashier never sees it, and it takes the word
+        // DELETE typed out, because there is no undo for this.
+        if (!app.isCashier) {
+            Spacer(Modifier.height(14.dp))
+            CardBox(Modifier.fillMaxWidth(), background = Da.Red.copy(alpha = 0.05f)) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Default.DeleteForever, null, tint = Da.Red, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text("Delete all data and transactions", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Da.Red)
+                }
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    "Empties the books for a fresh start: sales, receipts, purchases, stock, customers, " +
+                        "suppliers, expenses, the journal, shifts, assets and payroll. " +
+                        "Your sign-in, the shop profile, the branches and the chart of accounts stay, so the " +
+                        "program keeps working and you can trade again straight away. This cannot be undone.",
+                    fontSize = 11.5.sp, color = Da.Muted, lineHeight = 17.sp
+                )
+                Spacer(Modifier.height(10.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Field("Type DELETE to confirm", confirmWord, { confirmWord = it }, placeholder = "DELETE")
+                    Spacer(Modifier.width(10.dp))
+                    Btn("Back up, then delete", {
+                        if (confirmWord.trim().uppercase() != "DELETE") {
+                            message = "Type DELETE in the box first."
+                        } else {
+                            runCatching {
+                                wiping = true
+                                val dir = File(backupPath.ifBlank { File(System.getProperty("user.home"), "Documents/DeryAccount").absolutePath })
+                                dir.mkdirs()
+                                val f = File(dir, "deryaccount-before-delete-${Clock.today()}.db")
+                                repo.backupTo(f)
+                                val removed = admin.wipeAll(app.user?.str("name") ?: "owner")
+                                val total = removed.values.sum()
+                                app.refresh(); counts = rowCounts(repo); confirmWord = ""
+                                message = "$total records deleted. A copy of the old books is at ${f.absolutePath}"
+                            }.onFailure { message = it.message ?: "Could not delete" }.also { wiping = false }
+                        }
+                    }, Icons.Default.Backup, BtnKind.GHOST, enabled = !wiping)
+                    Spacer(Modifier.width(8.dp))
+                    Btn("Delete all data", {
+                        if (confirmWord.trim().uppercase() != "DELETE") {
+                            message = "Type DELETE in the box first."
+                        } else {
+                            runCatching {
+                                wiping = true
+                                val removed = admin.wipeAll(app.user?.str("name") ?: "owner")
+                                val total = removed.values.sum()
+                                app.refresh(); counts = rowCounts(repo); confirmWord = ""
+                                message = "$total records deleted. The books are empty and ready for the first sale."
+                            }.onFailure { message = it.message ?: "Could not delete" }.also { wiping = false }
+                        }
+                    }, Icons.Default.DeleteForever, BtnKind.DANGER, enabled = !wiping)
+                }
+                Spacer(Modifier.height(8.dp))
+                Text("Tip: back up first. The backup is a single file you can restore later from the card above.",
+                    fontSize = 10.5.sp, color = Da.Dim)
+            }
+        }
         Spacer(Modifier.height(14.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.Top) {
             CardBox(Modifier.weight(1.6f), padding = 0.dp) {
