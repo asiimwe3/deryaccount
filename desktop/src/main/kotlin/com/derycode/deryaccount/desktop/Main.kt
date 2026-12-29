@@ -126,8 +126,7 @@ fun AppShell(app: AppState) {
         Column(Modifier.weight(1f).fillMaxHeight()) {
             TopBar(app)
             Box(Modifier.weight(1f).fillMaxWidth()) {
-                // A stored or deep-linked hotel screen must not open while the desk
-                // is switched off; fall through to the dashboard instead.
+                // An unknown screen falls through to the dashboard.
                 when (app.screen) {
                     "dashboard" -> DashboardScreen(app)
                     "pos" -> PosScreen(app)
